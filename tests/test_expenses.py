@@ -90,19 +90,15 @@ def test_delete_expense_with_unknown_id_returns_404(client):
 
 @pytest.mark.parametrize(
     "field, bad_value",
-    [
-        ("amount", -5),
-        ("amount", 0),
-        ("description", "")
-    ],
+    [("amount", -5), ("amount", 0), ("description", "")],
 )
-
 def test_create_expense_with_invalid_field_returns_422(client, field, bad_value):
     payload = {**VALID_EXPENSE, field: bad_value}
 
     response = client.post("/expenses", json=payload)
 
     assert response.status_code == 422
+
 
 def test_create_expense_missing_category_returns_422(client):
     payload = {k: v for k, v in VALID_EXPENSE.items() if k != "category"}
@@ -118,4 +114,3 @@ def test_create_expense_invalid_date_returns_422(client):
     response = client.post("/expenses", json=payload)
 
     assert response.status_code == 422
-

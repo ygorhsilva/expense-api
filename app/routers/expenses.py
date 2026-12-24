@@ -1,8 +1,7 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 from sqlalchemy import select
-from sqlalchemy.orm import Session
 
-from app.database import get_db
+from app.dependencies import DbSession
 from app.models import Expense
 from app.schemas import ExpenseCreate, ExpenseRead
 
@@ -10,7 +9,7 @@ router = APIRouter(prefix="/expenses", tags=["expenses"])
 
 
 @router.post("", response_model=ExpenseRead, status_code=201)
-def create_expense(data: ExpenseCreate, db: Session = Depends(get_db)):
+def create_expense(data: ExpenseCreate, db: DbSession):
     expense = Expense(**data.model_dump())
     db.add(expense)
     db.commit()
@@ -19,12 +18,12 @@ def create_expense(data: ExpenseCreate, db: Session = Depends(get_db)):
 
 
 @router.get("", response_model=list[ExpenseRead])
-def list_expenses(db: Session = Depends(get_db)):
+def list_expenses(db: DbSession):
     return db.scalars(select(Expense)).all()
 
 
 @router.get("/{expense_id}", response_model=ExpenseRead)
-def get_expense(expense_id: int, db: Session = Depends(get_db)):
+def get_expense(expense_id: int, db: DbSession):
     expense = db.get(Expense, expense_id)
     if expense is None:
         raise HTTPException(status_code=404, detail="Expense not found")
@@ -32,7 +31,7 @@ def get_expense(expense_id: int, db: Session = Depends(get_db)):
 
 
 @router.put("/{expense_id}", response_model=ExpenseRead)
-def update_expense(expense_id: int, data: ExpenseCreate, db: Session = Depends(get_db)):
+def update_expense(expense_id: int, data: ExpenseCreate, db: DbSession):
     expense = db.get(Expense, expense_id)
     if expense is None:
         raise HTTPException(status_code=404, detail="Expense not found")
@@ -44,7 +43,7 @@ def update_expense(expense_id: int, data: ExpenseCreate, db: Session = Depends(g
 
 
 @router.delete("/{expense_id}", status_code=204)
-def delete_expense(expense_id: int, db: Session = Depends(get_db)):
+def delete_expense(expense_id: int, db: DbSession):
     expense = db.get(Expense, expense_id)
     if expense is None:
         raise HTTPException(status_code=404, detail="Expense not found")
