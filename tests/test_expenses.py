@@ -118,3 +118,4 @@ def test_create_expense_invalid_date_returns_422(client):
     response = client.post("/expenses", json=payload)
 
     assert response.status_code == 422
+

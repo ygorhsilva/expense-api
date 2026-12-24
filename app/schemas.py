@@ -1,6 +1,6 @@
 import datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 
 class ExpenseCreate(BaseModel):
@@ -12,4 +12,5 @@ class ExpenseCreate(BaseModel):
 
 
 class ExpenseRead(ExpenseCreate):
+    model_config = ConfigDict(from_attributes=True)
     id: int
